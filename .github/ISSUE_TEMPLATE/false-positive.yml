@@ -1,0 +1,25 @@
+name: Alarm palsu atau key kelewat
+description: Laporan nunjukin sesuatu yang salah, atau nggak nemu key yang harusnya ketemu
+labels: [akurasi]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Jenis masalah
+      options:
+        - Alarm palsu (yang ketemu bukan secret)
+        - Kelewat (secret ada tapi nggak ketemu)
+        - Kelompoknya salah
+    validations:
+      required: true
+  - type: input
+    id: rule
+    attributes:
+      label: Nama temuan di laporan
+  - type: textarea
+    id: detail
+    attributes:
+      label: Detail
+      description: Nama file di dalam APK dan bentuk string-nya yang udah disamarkan. JANGAN tempel key asli.
+    validations:
+      required: true

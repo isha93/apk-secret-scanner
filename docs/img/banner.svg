@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1f4b"/><stop offset="1" stop-color="#070f26"/></linearGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#1d3d86"/></pattern>
+  </defs>
+  <rect width="1280" height="420" rx="24" fill="url(#bg)"/>
+  <rect width="1280" height="420" rx="24" fill="url(#dots)" opacity=".6"/>
+  <text x="72" y="96" fill="#ffc266" font-size="20" font-weight="700" letter-spacing="3">APK SECRET SCANNER</text>
+  <text x="72" y="168" fill="#fff" font-size="56" font-weight="800">Tarik app kamu ke sini,</text>
+  <text x="72" y="236" fill="#fff" font-size="56" font-weight="800">lihat apa yang <tspan fill="#ff6b9f">bocor</tspan>.</text>
+  <text x="72" y="290" fill="#d5def5" font-size="22">API key dan secret di APK, dampaknya, dan cara benerinnya.</text>
+  <g font-size="17" font-weight="700">
+    <rect x="72" y="326" width="196" height="40" rx="20" fill="#142c63" stroke="#7f95cc"/><text x="170" y="352" fill="#fff" text-anchor="middle">Jalan di browser</text>
+    <rect x="280" y="326" width="196" height="40" rx="20" fill="#142c63" stroke="#7f95cc"/><text x="378" y="352" fill="#fff" text-anchor="middle">Nggak di-upload</text>
+    <rect x="488" y="326" width="196" height="40" rx="20" fill="#142c63" stroke="#7f95cc"/><text x="586" y="352" fill="#fff" text-anchor="middle">Satu file HTML</text>
+  </g>
+  <!-- APK card being scanned -->
+  <g transform="translate(860 70)">
+    <rect x="0" y="0" width="300" height="280" rx="22" fill="#142c63" stroke="#7f95cc" stroke-width="2" stroke-dasharray="8 6"/>
+    <rect x="96" y="34" width="108" height="132" rx="14" fill="#0b1f4b" stroke="#a9b6d8" stroke-width="2"/>
+    <text x="150" y="112" fill="#fff" font-size="26" font-weight="800" text-anchor="middle">.apk</text>
+    <rect x="60" y="140" width="180" height="4" rx="2" fill="#ff6b9f" opacity=".9"/>
+    <g font-size="15" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">
+      <rect x="28" y="188" width="244" height="30" rx="8" fill="#c40a50"/><text x="40" y="208" fill="#fff">sk_live_…m9Zt</text>
+      <rect x="28" y="228" width="244" height="30" rx="8" fill="#1f56b8"/><text x="40" y="248" fill="#fff">AIza…Yp9L</text>
+    </g>
+  </g>
+</svg>

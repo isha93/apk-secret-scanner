@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="300" viewBox="0 0 1280 300" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+  <rect width="1280" height="300" rx="20" fill="#f1f4fb"/>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4b587a"/></marker></defs>
+  <g font-size="15" fill="#4b587a">
+    <g transform="translate(40 60)"><rect width="250" height="180" rx="16" fill="#fff" stroke="#cfd6e6" stroke-width="2"/>
+      <circle cx="36" cy="38" r="18" fill="#0b1f4b"/><text x="36" y="44" fill="#fff" font-size="17" font-weight="800" text-anchor="middle">1</text>
+      <text x="22" y="92" fill="#0b1a3c" font-size="21" font-weight="800">Tarik APK</text>
+      <text x="22" y="122">APK, AAB, atau XAPK</text><text x="22" y="144">ke halaman.</text></g>
+    <g transform="translate(350 60)"><rect width="250" height="180" rx="16" fill="#fff" stroke="#cfd6e6" stroke-width="2"/>
+      <circle cx="36" cy="38" r="18" fill="#0b1f4b"/><text x="36" y="44" fill="#fff" font-size="17" font-weight="800" text-anchor="middle">2</text>
+      <text x="22" y="92" fill="#0b1a3c" font-size="21" font-weight="800">Buka ZIP-nya</text>
+      <text x="22" y="122">dex, arsc, assets, APK</text><text x="22" y="144">di dalamnya. Di browser.</text></g>
+    <g transform="translate(660 60)"><rect width="250" height="180" rx="16" fill="#fff" stroke="#cfd6e6" stroke-width="2"/>
+      <circle cx="36" cy="38" r="18" fill="#0b1f4b"/><text x="36" y="44" fill="#fff" font-size="17" font-weight="800" text-anchor="middle">3</text>
+      <text x="22" y="92" fill="#0b1a3c" font-size="21" font-weight="800">Cocokkan pola</text>
+      <text x="22" y="122">22 jenis key, buang</text><text x="22" y="144">yang palsu atau contoh.</text></g>
+    <g transform="translate(970 60)"><rect width="270" height="180" rx="16" fill="#0b1f4b"/>
+      <circle cx="36" cy="38" r="18" fill="#e0115f"/><text x="36" y="44" fill="#fff" font-size="17" font-weight="800" text-anchor="middle">4</text>
+      <text x="22" y="92" fill="#fff" font-size="21" font-weight="800">Laporan</text>
+      <text x="22" y="122" fill="#d5def5">Key disamarkan, dampak,</text><text x="22" y="144" fill="#d5def5">langkah benerin.</text></g>
+  </g>
+  <g stroke="#4b587a" stroke-width="2.5" marker-end="url(#a)"><line x1="296" y1="150" x2="344" y2="150"/><line x1="606" y1="150" x2="654" y2="150"/><line x1="916" y1="150" x2="964" y2="150"/></g>
+  <text x="640" y="276" fill="#4b587a" font-size="15" text-anchor="middle">Semua langkah jalan di tab browser kamu. Nggak ada server, nggak ada upload.</text>
+</svg>

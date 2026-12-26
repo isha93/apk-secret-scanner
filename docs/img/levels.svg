@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+  <rect width="1280" height="360" rx="20" fill="#070f26"/>
+  <text x="40" y="56" fill="#fff" font-size="26" font-weight="800">Naik level</text>
+  <text x="40" y="86" fill="#a9b6d8" font-size="16">Lihat angka di laporan, cari level kamu, lalu kerjain quest-nya sampai naik.</text>
+  <g font-size="15">
+    <g transform="translate(40 116)"><rect width="282" height="210" rx="16" fill="#2a0a1a" stroke="#ff6b9f" stroke-width="2"/>
+      <text x="22" y="40" fill="#ff6b9f" font-size="14" font-weight="800" letter-spacing="2">LV 0</text>
+      <text x="22" y="76" fill="#fff" font-size="24" font-weight="800">Bocor</text>
+      <text x="22" y="110" fill="#ffd0e0">Ada 1+ "Ganti sekarang"</text>
+      <text x="22" y="150" fill="#a9b6d8">Quest: matiin key-nya,</text><text x="22" y="172" fill="#a9b6d8">pindahin ke server,</text><text x="22" y="194" fill="#a9b6d8">rilis ulang.</text></g>
+    <g transform="translate(346 116)"><rect width="282" height="210" rx="16" fill="#2a1d05" stroke="#ffc266" stroke-width="2"/>
+      <text x="22" y="40" fill="#ffc266" font-size="14" font-weight="800" letter-spacing="2">LV 1</text>
+      <text x="22" y="76" fill="#fff" font-size="24" font-weight="800">Waspada</text>
+      <text x="22" y="110" fill="#ffe6bd">Ada 1+ "Perlu dicek"</text>
+      <text x="22" y="150" fill="#a9b6d8">Quest: hapus key test,</text><text x="22" y="172" fill="#a9b6d8">client secret, dan file</text><text x="22" y="194" fill="#a9b6d8">.env/keystore dari app.</text></g>
+    <g transform="translate(652 116)"><rect width="282" height="210" rx="16" fill="#0b1f4b" stroke="#8db8ff" stroke-width="2"/>
+      <text x="22" y="40" fill="#8db8ff" font-size="14" font-weight="800" letter-spacing="2">LV 2</text>
+      <text x="22" y="76" fill="#fff" font-size="24" font-weight="800">Rapi</text>
+      <text x="22" y="110" fill="#d5def5">Cuma "Normal di app"</text>
+      <text x="22" y="150" fill="#a9b6d8">Quest: batasi Google key,</text><text x="22" y="172" fill="#a9b6d8">nyalain RLS, cek</text><text x="22" y="194" fill="#a9b6d8">Firebase Rules.</text></g>
+    <g transform="translate(958 116)"><rect width="282" height="210" rx="16" fill="#0d2a22" stroke="#6fe0b0" stroke-width="2"/>
+      <text x="22" y="40" fill="#6fe0b0" font-size="14" font-weight="800" letter-spacing="2">LV 3</text>
+      <text x="22" y="76" fill="#fff" font-size="24" font-weight="800">Terkunci</text>
+      <text x="22" y="110" fill="#c9f5e3">Lv 2 + semua quest beres</text>
+      <text x="22" y="150" fill="#a9b6d8">Bonus: pasang secret</text><text x="22" y="172" fill="#a9b6d8">scanning di CI biar</text><text x="22" y="194" fill="#a9b6d8">nggak turun level lagi.</text></g>
+  </g>
+</svg>

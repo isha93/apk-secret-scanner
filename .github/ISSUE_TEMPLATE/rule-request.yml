@@ -1,0 +1,35 @@
+name: Usul aturan baru
+description: Ada jenis key atau secret yang belum dikenali
+labels: [aturan]
+body:
+  - type: input
+    id: service
+    attributes:
+      label: Layanan
+      placeholder: "Contoh: Midtrans, Twilio, Mapbox"
+    validations:
+      required: true
+  - type: input
+    id: format
+    attributes:
+      label: Bentuk key
+      description: Prefix dan panjangnya. JANGAN tempel key asli.
+      placeholder: "Contoh: diawali AC, lalu 32 karakter hex"
+    validations:
+      required: true
+  - type: dropdown
+    id: group
+    attributes:
+      label: Kelompok yang menurutmu pas
+      options:
+        - Ganti sekarang
+        - Perlu dicek
+        - Normal di app
+  - type: textarea
+    id: impact
+    attributes:
+      label: Dampak kalau bocor
+  - type: input
+    id: docs
+    attributes:
+      label: Link dokumentasi resmi
