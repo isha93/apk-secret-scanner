@@ -13,4 +13,4 @@ Laporin lewat [GitHub private vulnerability reporting](https://github.com/isha93
 
 ## Privasi
 
-Halaman ini nggak ngirim file atau hasil scan ke server mana pun. Satu-satunya permintaan jaringan adalah font dari Google Fonts.
+Halaman ini nggak ngirim file atau hasil scan ke server mana pun. Satu-satunya permintaan jaringan adalah font dari Google Fonts. Centangan "Udah beres" disimpan di localStorage browser kamu, berisi jenis key, versi yang udah disamarkan, dan nama file, tanpa nilai key lengkapnya.

@@ -41,6 +41,22 @@ article .w{font-size:14px;color:var(--soft);margin-top:8px;overflow-wrap:anywher
 ol,ul{margin:6px 0 0;padding-left:1.3em}li{margin-top:4px}
 .warn{background:var(--panel);border-radius:12px;padding:14px 16px;margin-top:18px}
 .lim{background:var(--panel)}.lim ul{max-width:75ch;margin-top:12px}
+.lvl{margin-top:24px;border-radius:16px;padding:18px 20px;background:var(--panel);border-left:6px solid var(--lc);display:grid;gap:12px}
+.l0{--lc:var(--hot)}.l1{--lc:var(--mid)}.l2{--lc:var(--ok)}.l3{--lc:light-dark(#0b7a52,#6fe0b0)}
+.lvl .lt{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.lvl .lt span{font:700 14px "Red Hat Display",system-ui,sans-serif;letter-spacing:.12em;color:var(--lc)}
+.lvl .lt h3{font-size:26px}.lvl .lt p{flex-basis:100%;color:var(--soft)}
+.lvl .bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.lvl .bar i{display:block;height:100%;background:var(--lc);transition:width .4s}
+.lvl .w{font-size:14px;color:var(--soft)}
+.ach{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ach li{margin:0;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.3;border:1px dashed var(--line);color:var(--soft)}
+.ach li b{display:block;font-size:15px}.ach li.on{border:1px solid var(--lc);color:var(--ink)}.ach li.on b::before{content:"★ ";color:var(--lc)}
+.lvl.up{animation:up .6s}@keyframes up{40%{transform:scale(1.02)}}
+.done{display:inline-flex;align-items:center;gap:10px;min-height:44px;margin-top:6px;font-size:14px;font-weight:600;cursor:pointer}
+.done input{width:20px;height:20px;accent-color:var(--ok)}
+article.ok h3,article.ok code{text-decoration:line-through;opacity:.6}
+@media(max-width:700px){.ach{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.lvl.up{animation:none}.lvl .bar i{transition:none}}
 @media(max-width:700px){article{grid-template-columns:minmax(0,1fr)}.nums{gap:8px}.nums div{padding:12px 10px}.nums b{font-size:32px}}
 </style>
 
@@ -188,8 +204,25 @@ async function scanZip(blob,st,prefix,depth){
 }
 const size=n=>n>1e6?(n/1e6).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(n/1e3))+' KB';
 let report='';
+const LV=[['Bocor','Masih ada secret yang harus diganti sekarang.'],['Waspada','Secret yang bahaya udah beres. Sisa yang perlu dicek.'],['Rapi','Tinggal pastiin aturan di belakang key yang normal.'],['Terkunci','Semua temuan udah beres. Pasang secret scanning di CI biar nggak turun level lagi.']];
+const ACH=[['Key Killer','Semua "Ganti sekarang" beres'],['Rapiin Build','Semua "Perlu dicek" beres'],['Aturan Dicek','Semua "Normal di app" udah dicek'],['Zero Leak','Sampai LV 3']];
+// centang disimpan per file di browser ini aja, tanpa nilai key-nya
+const keep={get:k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function level(c,done){
+  const left=c.map(g=>g.filter(h=>!done.has(h.k)).length),total=c.reduce((a,g)=>a+g.length,0),fixed=total-left.reduce((a,b)=>a+b,0);
+  return{left,total,fixed,lv:left[0]?0:left[1]?1:left[2]?2:3};
+}
+function drawLevel(c,done,prev){
+  const L=level(c,done),el=$('lvl');
+  el.className='lvl l'+L.lv+(prev!=null&&L.lv>prev?' up':'');
+  const note=L.total?`${L.fixed} dari ${L.total} temuan udah beres. Centang "Udah beres" setelah kamu benerin.`:'Nggak ada yang ketemu. Hasil bersih bukan jaminan aman, cek daftar di bagian bawah.';
+  el.innerHTML=`<div class="lt"><span>LV ${L.lv}</span><h3>${LV[L.lv][0]}</h3><p>${LV[L.lv][1]}</p></div><div class="bar"><i style="width:${L.total?L.fixed/L.total*100:100}%"></i></div><p class="w" role="status">${note}</p><ul class="ach">${ACH.map(([n,d],i)=>`<li class="${(i<3?!L.left[i]&&(c[i].length||L.lv>i):L.lv==3)?'on':''}"><b>${n}</b>${d}</li>`).join('')}</ul>`;
+  return L;
+}
 function show(st,name,sample){
   const hits=[...st.found.values()].sort((a,b)=>a.rule.s-b.rule.s),c=[0,1,2].map(s=>hits.filter(h=>h.rule.s==s));
+  hits.forEach(h=>h.k=h.rule.id+'|'+mask(h.rule.id=='keyfile'?{plain:1}:h.rule,h.v)+'|'+[...h.at][0]);
+  const scope=sample?'':'done:'+name+'|'+st.size,done=new Set(scope?keep.get(scope):[]);
   const title=c[0].length?c[0].length+' secret harus diganti sekarang':c[1].length?c[1].length+' hal perlu kamu cek':'Nggak ada secret yang ketemu';
   const meta=sample?'Key di bawah ini palsu, cuma buat nunjukin bentuk laporannya.':`${name}, ${size(st.size)}. ${st.files} file dicek dalam ${st.sec.toFixed(1).replace('.',',')} detik.`;
   const warn=[];
@@ -199,9 +232,18 @@ function show(st,name,sample){
   $('out').innerHTML=`<div class="head"><div>${sample?'<span class="tag">Contoh laporan</span>':''}<h2>${title}</h2><p>${esc(meta)}</p></div>${sample?'':'<button id="copy">Salin laporan</button>'}</div>
   ${warn.map(w=>`<p class="warn">${esc(w)}</p>`).join('')}
   <div class="nums">${['Ganti sekarang','Perlu dicek','Normal di app'].map((l,i)=>`<div class="s${i}"><b>${c[i].length}</b>${l}</div>`).join('')}</div>
-  ${c.map((g,i)=>g.length?`<section class="grp s${i}"><h2>${GROUP[i][0]}</h2><p>${GROUP[i][1]}</p>${g.map(h=>{const at=[...h.at];return `<article><div><h3>${esc(h.rule.n)}</h3><code>${esc(mask(h.rule.id=='keyfile'?{plain:1}:h.rule,h.v))}</code><p class="w">Ketemu di ${esc(at.slice(0,3).join(', '))}${at.length>3?` dan ${at.length-3} file lain`:''}</p></div><div><p>${esc(h.rule.d)}</p><ol>${h.rule.f.map(f=>`<li>${esc(f)}</li>`).join('')}</ol></div></article>`}).join('')}</section>`:'').join('')}`;
+  <section id="lvl" aria-label="Level keamanan"></section>
+  ${c.map((g,i)=>g.length?`<section class="grp s${i}"><h2>${GROUP[i][0]}</h2><p>${GROUP[i][1]}</p>${g.map((h,j)=>{const at=[...h.at];return `<article class="${done.has(h.k)?'ok':''}"><div><h3>${esc(h.rule.n)}</h3><code>${esc(mask(h.rule.id=='keyfile'?{plain:1}:h.rule,h.v))}</code><p class="w">Ketemu di ${esc(at.slice(0,3).join(', '))}${at.length>3?` dan ${at.length-3} file lain`:''}</p><label class="done"><input type="checkbox" data-g="${i}" data-j="${j}"${done.has(h.k)?' checked':''}>Udah beres</label></div><div><p>${esc(h.rule.d)}</p><ol>${h.rule.f.map(f=>`<li>${esc(f)}</li>`).join('')}</ol></div></article>`}).join('')}</section>`:'').join('')}`;
   report=`# ${title}\n${meta}\n${warn.map(w=>'\n> '+w+'\n').join('')}`+c.map((g,i)=>g.length?`\n## ${GROUP[i][0]}\n`+g.map(h=>`\n### ${h.rule.n}\n\`${mask(h.rule.id=='keyfile'?{plain:1}:h.rule,h.v)}\`\nLokasi: ${[...h.at].join(', ')}\n${h.rule.d}\n${h.rule.f.map((f,j)=>`${j+1}. ${f}`).join('\n')}\n`).join(''):'').join('');
-  if($('copy'))$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(report);$('copy').textContent='Tersalin'}catch(e){$('copy').textContent='Gagal nyalin'}setTimeout(()=>{if($('copy'))$('copy').textContent='Salin laporan'},1800)};
+  let L=drawLevel(c,done);
+  $('out').querySelectorAll('.done input').forEach(b=>b.onchange=()=>{
+    const h=c[b.dataset.g][b.dataset.j];
+    b.checked?done.add(h.k):done.delete(h.k);
+    b.closest('article').classList.toggle('ok',b.checked);
+    if(scope)keep.set(scope,[...done]);
+    L=drawLevel(c,done,L.lv);
+  });
+  if($('copy'))$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(report.replace('\n',`\nLevel: LV ${L.lv} · ${LV[L.lv][0]} (${L.fixed} dari ${L.total} beres)\n`));$('copy').textContent='Tersalin'}catch(e){$('copy').textContent='Gagal nyalin'}setTimeout(()=>{if($('copy'))$('copy').textContent='Salin laporan'},1800)};
 }
 const blank=()=>({found:new Map,files:0,skipped:0,bad:0,bytes:0});
 let busy=false;

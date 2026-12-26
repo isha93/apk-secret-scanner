@@ -15,12 +15,16 @@
   Halaman ini nyari key itu di dalam APK, ngasih tahu dampaknya, dan langkah benerinnya.
 </p>
 
+<p align="center">
+  <a href="https://isha93.github.io/apk-secret-scanner/"><img src="https://img.shields.io/badge/▶_Coba_langsung-isha93.github.io-e0115f?style=for-the-badge" alt="Coba langsung"></a>
+</p>
+
 ---
 
 ## Mulai dalam 10 detik
 
-1. Download [`index.html`](index.html), atau clone repo ini.
-2. Buka di Chrome, Safari, atau Firefox versi baru.
+1. Buka **[isha93.github.io/apk-secret-scanner](https://isha93.github.io/apk-secret-scanner/)**. Bisa juga download [`index.html`](index.html) terus buka offline.
+2. Pakai Chrome, Safari, atau Firefox versi baru.
 3. Tarik file **APK**, **AAB**, atau **XAPK** ke kotak di atas.
 
 Nggak perlu install, nggak perlu login. File dicek di tab browser kamu dan nggak dikirim ke mana pun. Mau bukti? Matiin internet setelah halaman kebuka, tetap jalan.
@@ -58,18 +62,20 @@ Tiap temuan nampilin key yang udah disamarkan, file tempat ketemunya, apa yang b
 
 <p align="center"><img src="docs/img/levels.svg" alt="Level 0 Bocor, Level 1 Waspada, Level 2 Rapi, Level 3 Terkunci" width="100%"></p>
 
-Scan app kamu, lihat tiga angka di atas laporan, terus cari level kamu:
+Habis scan, laporan langsung nunjukin level app kamu. Tiap temuan punya kotak **Udah beres**. Centang setelah kamu benerin, progress bar-nya jalan, dan level naik di tempat.
 
-| Level | Syarat | Quest buat naik |
+| Level | Kapan | Quest buat naik |
 |---|---|---|
-| **LV 0 · Bocor** | Ada 1+ di 🔴 Ganti sekarang | Matiin key di dashboard penerbitnya, pindahin pemanggilannya ke server, rilis versi baru, cek tagihan. |
-| **LV 1 · Waspada** | 🔴 nol, ada 1+ di 🟠 Perlu dicek | Hapus key test, client secret, dan file rahasia dari build rilis. |
-| **LV 2 · Rapi** | Cuma ada 🔵 Normal di app | Batasi Google key ke package dan sertifikat app, nyalain RLS di semua tabel publik, cek Firebase Rules. |
-| **LV 3 · Terkunci** | LV 2 dan semua quest di atas beres | Bonus: pasang secret scanning di CI biar nggak turun level lagi. |
+| **LV 0 · Bocor** | Masih ada 🔴 Ganti sekarang yang belum beres | Matiin key di dashboard penerbitnya, pindahin pemanggilannya ke server, rilis versi baru, cek tagihan. |
+| **LV 1 · Waspada** | 🔴 beres, masih ada 🟠 Perlu dicek | Hapus key test, client secret, dan file rahasia dari build rilis. |
+| **LV 2 · Rapi** | Tinggal 🔵 Normal di app | Batasi Google key ke package dan sertifikat app, nyalain RLS di semua tabel publik, cek Firebase Rules. |
+| **LV 3 · Terkunci** | Semua temuan udah dicentang | Bonus: pasang secret scanning di CI biar nggak turun level lagi. |
 
-<p align="center"><img src="docs/img/achievements.svg" alt="Achievement: Key Killer, Server Side, RLS On, Zero Leak" width="100%"></p>
+<p align="center"><img src="docs/img/level-up.png" alt="Dua temuan merah dicentang, level naik ke LV 2 Rapi, dua achievement kebuka" width="90%"></p>
 
-> Level dan achievement ini panduan buat dihitung sendiri dari laporan, belum jadi fitur di halamannya. Hasil bersih juga bukan jaminan aman, lihat [Batasan](#batasan).
+<p align="center"><img src="docs/img/achievements.svg" alt="Achievement: Key Killer, Rapiin Build, Aturan Dicek, Zero Leak" width="100%"></p>
+
+Centangan disimpan di browser kamu aja, per file APK, tanpa nilai key-nya. Buka file yang sama lagi, progress-nya masih ada. Centang itu janji ke diri sendiri, bukan bukti: tool ini nggak ngecek ulang key-nya. Scan build barumu buat mastiin key-nya beneran udah hilang. Hasil bersih juga bukan jaminan aman, lihat [Batasan](#batasan).
 
 ## Batasan
 
