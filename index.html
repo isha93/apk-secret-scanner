@@ -1,0 +1,237 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Cek bocor app</title>
+<meta name="claude:search" content="Prototipe pengecek kebocoran secret di app Android. Tarik file APK ke halaman, lalu lihat API key dan secret yang ikut ke dalam app, dampaknya, dan cara benerinnya. File dicek langsung di browser. Mirip secret scanner atau APK security scanner, tapi tanpa install. Band biru tua di atas, laporan di bawahnya.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#070f26);--ink:light-dark(#0b1a3c,#eaf0ff);--soft:light-dark(#4b587a,#a9b6d8);--line:light-dark(#cfd6e6,#2a3963);--panel:light-dark(#f1f4fb,#101c3f);--hot:light-dark(#c40a50,#ff6b9f);--mid:light-dark(#8a5200,#ffc266);--ok:light-dark(#1f56b8,#8db8ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,52px)}h2{font-size:clamp(24px,4vw,34px)}h3{font-size:19px;line-height:1.3}
+p{margin:0;max-width:68ch}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.band>div{max-width:1080px;margin:auto}
+.top{background:#0b1f4b;color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.5rem)}
+.top p{color:#d5def5;margin-top:12px}
+#drop{display:grid;place-items:center;gap:14px;text-align:center;margin-top:28px;padding:clamp(28px,6vw,56px) 16px;border:2px dashed #7f95cc;border-radius:16px;background:#142c63}
+#drop.over{background:#1d3d86;border-color:#fff}
+#drop b{font:700 22px/1.25 "Red Hat Display",system-ui,sans-serif}
+#file{position:absolute;width:1px;height:1px;opacity:0}
+button,.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border:0;border-radius:10px;font:600 16px "Red Hat Text",system-ui,sans-serif;cursor:pointer}
+.btn{background:#e0115f;color:#fff}
+button{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+:focus-visible,#file:focus-visible+.btn{outline:3px solid #6ea8ff;outline-offset:3px}
+#drop small{font-size:14px;color:#d5def5}
+#prog{margin-top:20px}#prog div{height:10px;border-radius:5px;background:#2a448a;overflow:hidden}#prog i{display:block;height:100%;width:0;background:#fff}
+#prog p{font-size:14px;margin-top:8px;overflow-wrap:anywhere}
+#err{margin-top:20px;background:#fff;color:#8a0838;padding:14px 16px;border-radius:10px}
+.head{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:end}
+.head p{color:var(--soft);margin-top:8px;overflow-wrap:anywhere}
+.tag{display:inline-block;background:var(--mid);color:var(--bg);font-weight:600;font-size:14px;border-radius:6px;padding:2px 10px;margin-bottom:10px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0 8px}
+.nums div{background:var(--panel);border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.35}
+.nums b{display:block;font:700 40px/1.1 "Red Hat Display",system-ui,sans-serif}
+.s0 b,.s0>h2{color:var(--hot)}.s1 b,.s1>h2{color:var(--mid)}.s2 b,.s2>h2{color:var(--ok)}
+.grp{margin-top:32px}.grp>h2{font-size:24px}.grp>p{color:var(--soft);margin:6px 0 4px}
+article{padding:20px 0;border-bottom:1px solid var(--line);display:grid;gap:14px 32px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+article code{display:block;margin-top:8px;font-size:14px;background:var(--panel);border-radius:8px;padding:8px 12px;overflow-wrap:anywhere}
+article .w{font-size:14px;color:var(--soft);margin-top:8px;overflow-wrap:anywhere}
+ol,ul{margin:6px 0 0;padding-left:1.3em}li{margin-top:4px}
+.warn{background:var(--panel);border-radius:12px;padding:14px 16px;margin-top:18px}
+.lim{background:var(--panel)}.lim ul{max-width:75ch;margin-top:12px}
+@media(max-width:700px){article{grid-template-columns:minmax(0,1fr)}.nums{gap:8px}.nums div{padding:12px 10px}.nums b{font-size:32px}}
+</style>
+
+<header class="band top"><div>
+<h1>Tarik app kamu ke sini, lihat apa yang bocor</h1>
+<p>Halaman ini nyari API key dan secret yang ikut ke dalam APK, terus ngasih tahu cara benerinnya.</p>
+<label id="drop" for="file"><b id="dropt">Tarik file APK ke sini</b><input type="file" id="file"><span class="btn">Pilih file</span><small>APK, AAB, atau XAPK. File dicek di browser kamu dan nggak di-upload. Mau bukti? Matiin internet setelah halaman kebuka, tetap jalan.</small></label>
+<div id="prog" hidden><div><i id="bar"></i></div><p id="now" role="status"></p></div>
+<div id="err" role="alert" hidden></div>
+</div></header>
+
+<main class="band"><div id="out" aria-live="polite"></div></main>
+
+<section class="band lim"><div><h2>Yang nggak dicek di prototipe ini</h2>
+<ul><li>Key yang dienkripsi, dipecah, atau baru diambil saat app jalan. Hasil bersih bukan berarti app pasti aman.</li>
+<li>Apakah key-nya masih aktif. Halaman ini nggak nyoba key ke server mana pun.</li>
+<li>Aturan database Supabase dan Firebase. Kamu dikasih tahu apa yang harus dicek, tapi ngeceknya manual.</li>
+<li>IPA masih eksperimental. IPA dari App Store terenkripsi, jadi pakai hasil build sendiri.</li></ul></div></section>
+
+<script>{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ROT=(where,move)=>['Matiin key ini di '+where+', terus bikin yang baru. Hapus dari kode aja nggak cukup, karena versi lama app udah kesebar.',move||'Pindahin pemanggilannya ke server kamu. App cukup manggil server itu.','Rilis versi baru, lalu cek tagihan dan log pemakaian buat aktivitas aneh.'];
+// sev 0 = ganti sekarang, 1 = perlu dicek, 2 = normal di app
+const R=[
+{id:'stripe',s:0,n:'Secret key Stripe (live)',re:/[sr]k_live_[A-Za-z0-9]{16,}/g,d:'Orang bisa pakai akun Stripe kamu dari luar: lihat data pelanggan atau bikin refund, tergantung izin key-nya.',f:ROT('dashboard Stripe')},
+{id:'stripet',s:1,n:'Secret key Stripe (test)',re:/[sr]k_test_[A-Za-z0-9]{16,}/g,d:'Cuma mode test, jadi nggak nyentuh uang beneran. Tapi ini tanda secret key dipakai dari app, dan key live bisa nyusul.',f:['Pindahin kode yang pakai key ini ke server.','Pastiin build rilis nggak bawa config test.']},
+{id:'midtrans',s:0,n:'Server key Midtrans',re:/Mid-server-[A-Za-z0-9_-]{16,}/g,d:'Server key bisa dipakai buat manggil API transaksi atas nama merchant kamu.',f:ROT('dashboard Midtrans','Bikin transaksi dari server. App cukup pakai token transaksinya dan client key.')},
+{id:'xendit',s:0,n:'Secret key Xendit (production)',re:/xnd_production_[A-Za-z0-9]{20,}/g,d:'Orang bisa manggil API Xendit atas nama kamu, sesuai izin key-nya.',f:ROT('dashboard Xendit')},
+{id:'openai',s:0,n:'API key OpenAI',re:/sk-(?:proj|svcacct|admin)-[A-Za-z0-9_-]{30,}|sk-[A-Za-z0-9]{20}T3BlbkFJ[A-Za-z0-9]{20}/g,d:'Siapa pun bisa pakai kuota kamu, dan tagihannya masuk ke kamu.',f:ROT('dashboard OpenAI')},
+{id:'anthropic',s:0,n:'API key Anthropic',re:/sk-ant-[A-Za-z0-9_-]{30,}/g,d:'Siapa pun bisa pakai kuota kamu, dan tagihannya masuk ke kamu.',f:ROT('Claude Console')},
+{id:'sbsecret',s:0,n:'Secret key Supabase',re:/sb_secret_[A-Za-z0-9_-]{20,}/g,d:'Key ini ngelewatin RLS. Orang bisa baca, ubah, dan hapus isi database kamu.',f:ROT('dashboard Supabase','Pindahin ke Edge Function atau server. Di app pakai publishable key aja.')},
+{id:'jwt',re:/eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{20,}/g},
+{id:'pem',s:0,n:'Private key',re:/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----(?:\\n|\\r|\s)*[A-Za-z0-9+\/=](?:[A-Za-z0-9+\/=]|\\n|\\r|\s){100,7000}/g,d:'Private key di dalam app bisa diambil siapa pun. Kalau ini milik service account Google, aksesnya bisa sampai ke seluruh project.',f:ROT('layanan yang nerbitin key ini')},
+{id:'github',s:0,n:'Token GitHub',re:/gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{60,}/g,d:'Orang bisa buka repo kamu, sesuai izin token-nya.',f:ROT('Settings GitHub','App nggak butuh token ini. Hapus dari kode dan config build.')},
+{id:'slack',s:0,n:'Token atau webhook Slack',re:/xox[bpas]-[A-Za-z0-9-]{20,}|https:\/\/hooks\.slack\.com\/services\/T[A-Z0-9]+\/B[A-Z0-9]+\/[A-Za-z0-9]{20,}/g,d:'Orang bisa kirim pesan ke workspace kamu, atau baca isinya kalau izinnya ada.',f:ROT('pengaturan app Slack')},
+{id:'sendgrid',s:0,n:'API key SendGrid',re:/SG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}/g,d:'Orang bisa kirim email atas nama domain kamu.',f:ROT('dashboard SendGrid')},
+{id:'telegram',s:0,n:'Token bot Telegram',re:/(?<!\d)\d{8,10}:AA[A-Za-z0-9_-]{33}(?![A-Za-z0-9_-])/g,d:'Orang bisa ngendaliin bot kamu dan baca pesan yang masuk.',f:ROT('@BotFather')},
+{id:'aws',s:1,n:'Access key ID AWS',re:/(?<![A-Za-z0-9+\/])AKIA[A-Z2-7]{16}(?![A-Za-z0-9+\/])/g,d:'ID ini sendirian nggak bisa dipakai. Tapi kalau ada di app, secret-nya sering ada di dekatnya.',f:['Cari secret access key-nya di kode yang sama.','Kalau ada, matiin pasangan key ini di IAM.','Ganti pakai kredensial sementara (Cognito) atau presigned URL dari server.']},
+{id:'gocspx',s:1,n:'Client secret Google OAuth',re:/GOCSPX-[A-Za-z0-9_-]{28}/g,d:'App Android nggak butuh client secret. Biasanya ini kebawa dari config web.',f:['Hapus dari app.','Bikin ulang secret-nya di Google Cloud Console.']},
+{id:'gkey',s:2,n:'API key Google / Firebase',re:/AIza[A-Za-z0-9_-]{35}(?![A-Za-z0-9_-])/g,d:'Key ini wajar ada di app. Bahayanya kalau nggak dibatasi, orang bisa pakai buat layanan Google lain yang aktif di project kamu.',f:['Di Google Cloud Console, batasi key ke package name dan sertifikat app kamu.','Batasi juga API yang boleh dipanggil. Pastiin API berbayar seperti Gemini nggak ikut kebuka.']},
+{id:'sbpub',s:2,n:'Publishable key Supabase',re:/sb_publishable_[A-Za-z0-9_-]{20,}/g,d:'Key ini memang buat dipasang di app. Yang ngejaga data kamu adalah grant dan RLS di database.',f:['Buka Security Advisor di dashboard Supabase.','Pastiin tabel yang kebuka lewat API udah nyalain RLS, dan policy-nya bukan "using (true)".']},
+{id:'sburl',s:2,n:'Project Supabase',re:/https:\/\/[a-z]{20}\.supabase\.co/g,plain:1,d:'App ini pakai Supabase. Alamatnya memang publik.',f:['Cek RLS dan grant tiap tabel di Security Advisor.']},
+{id:'fbdb',s:2,n:'Realtime Database Firebase',re:/https:\/\/[a-z0-9-]{4,60}\.(?:firebaseio\.com|[a-z0-9-]+\.firebasedatabase\.app)/g,plain:1,d:'Alamatnya memang publik. Yang ngejaga data kamu adalah Security Rules.',f:['Buka tab Rules di Firebase Console.','Pastiin nggak ada ".read": true atau ".write": true di data pribadi.']},
+{id:'stripepk',s:2,n:'Publishable key Stripe',re:/pk_live_[A-Za-z0-9]{16,}/g,d:'Key ini memang buat dipasang di app.',f:['Nggak perlu diapa-apain.']}
+];
+const SB={service:{id:'sbservice',s:0,n:'Service-role key Supabase',d:'Key ini ngelewatin RLS. Orang bisa baca, ubah, dan hapus isi database kamu.',f:ROT('dashboard Supabase','Pindahin ke Edge Function atau server. Di app pakai publishable key aja.')},
+anon:{id:'sbanon',s:2,n:'Anon key Supabase',d:R.find(r=>r.id=='sbpub').d,f:R.find(r=>r.id=='sbpub').f}};
+const KEYFILE={id:'keyfile',s:1,n:'File rahasia ikut ke app',d:'File seperti ini biasanya nggak perlu ada di dalam app. Isinya bisa dibuka siapa pun yang punya APK-nya.',f:['Cek isinya. Kalau ada secret atau private key, ganti.','Keluarin file ini dari assets atau config build.']};
+const GROUP=[['Ganti sekarang','Secret ini nggak boleh ada di app. Anggap udah bocor.'],['Perlu dicek','Belum tentu bahaya, tapi biasanya nggak perlu ada di app.'],['Normal, asal aturannya bener','Boleh ada di app. Yang harus dicek pengaturan di belakangnya.']];
+const SKIP=/\.(png|webp|jpe?g|gif|mp3|mp4|m4a|ogg|wav|ttf|otf|woff2?|heic|avif)$/i;
+const WIN=2097152,CARRY=8192;
+
+function classify(rule,v){
+  if(rule.id!='jwt')return rule;
+  try{const p=JSON.parse(atob(v.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+    if(p.role=='service_role')return SB.service;
+    if(p.role=='anon'&&(p.ref||/supabase/.test(p.iss)))return SB.anon;}catch(e){}
+  return null;
+}
+// key tes bawaan library, bukan milik app (Netty OpenSsl)
+const KNOWN=['CCBtayYNDrM3NFnkBbwTd6gaWp'];
+function fake(rule,v){
+  if(rule.id=='pem')return KNOWN.some(k=>v.includes(k));
+  if(rule.plain)return false;
+  return /example|xxxx|your[_-]?(api|key|secret)/i.test(v)||new Set(v.slice(-16)).size<6;
+}
+function mask(rule,v){
+  if(rule.plain)return v;
+  if(rule.id=='pem')return v.slice(0,v.indexOf('KEY-----')+8)+' …';
+  const pre=(v.match(/^(sk-(?:proj|svcacct|admin|ant)-|sb_secret_|sb_publishable_|[a-z]+_live_|[a-z]+_test_|xnd_production_|Mid-server-|GOCSPX-|github_pat_|https:\/\/hooks\.slack\.com\/services\/)/)||[v.slice(0,4)])[0];
+  return pre+'…'+v.slice(-4);
+}
+function add(found,rule,v,path){
+  const k=rule.id+'|'+v;let h=found.get(k);
+  if(!h)found.set(k,h={rule,v,at:new Set});
+  h.at.add(path);
+}
+function scanText(t,path,found,first,last){
+  for(const r of R){r.re.lastIndex=0;let m;
+    while(m=r.re.exec(t)){
+      if(!last&&m.index+m[0].length>=t.length)continue;
+      if(!first&&m.index==0)continue;
+      const c=classify(r,m[0]);
+      if(c&&!fake(c,m[0]))add(found,c,m[0],path);
+    }}
+}
+function scanWindow(t,path,found,first,last){
+  scanText(t,path,found,first,last);
+  // string UTF-16 (AndroidManifest, resources.arsc)
+  const re=/(?:[\x20-\x7e]\0){16,}/g;let m,w=[];
+  while(m=re.exec(t))if(last||m.index+m[0].length<t.length-1)w.push(m[0].replace(/\0/g,''));
+  if(w.length)scanText(w.join('\n'),path,found,true,true);
+}
+async function entries(blob){
+  const tail=Math.min(blob.size,65557),b=new DataView(await blob.slice(blob.size-tail).arrayBuffer());
+  let e=-1;for(let i=b.byteLength-22;i>=0;i--)if(b.getUint32(i,true)==0x06054b50){e=i;break}
+  if(e<0)throw Error('zip');
+  const n=b.getUint16(e+10,true),size=b.getUint32(e+12,true),off=b.getUint32(e+16,true);
+  if(off==0xffffffff||n==0xffff)throw Error('zip64');
+  const buf=await blob.slice(off,off+size).arrayBuffer(),d=new DataView(buf),out=[],td=new TextDecoder;
+  for(let p=0,i=0;i<n&&p+46<=buf.byteLength;i++){
+    if(d.getUint32(p,true)!=0x02014b50)break;
+    const nl=d.getUint16(p+28,true),xl=d.getUint16(p+30,true),cl=d.getUint16(p+32,true);
+    out.push({flag:d.getUint16(p+8,true),method:d.getUint16(p+10,true),c:d.getUint32(p+20,true),u:d.getUint32(p+24,true),off:d.getUint32(p+42,true),name:td.decode(new Uint8Array(buf,p+46,nl))});
+    p+=46+nl+xl+cl;
+  }
+  if(!out.length)throw Error('zip');
+  return out;
+}
+async function data(blob,e){
+  const h=new DataView(await blob.slice(e.off,e.off+30).arrayBuffer());
+  const s=e.off+30+h.getUint16(26,true)+h.getUint16(28,true);
+  return blob.slice(s,s+e.c);
+}
+const nap=()=>new Promise(r=>setTimeout(r));
+async function scanZip(blob,st,prefix,depth){
+  const list=await entries(blob),total=list.reduce((a,e)=>a+e.c,0)||1;let done=0;
+  if(!depth)st.apk=list.some(e=>/(^|\/)(AndroidManifest\.xml|classes\d*\.dex)$|\.apk$/.test(e.name));
+  if(!depth)st.ipa=list.some(e=>/^Payload\/[^/]+\.app\//.test(e.name));
+  if(list.some(e=>/\.app\/SC_Info\//.test(e.name)))st.enc=true;
+  for(const e of list){
+    const path=prefix+e.name;done+=e.c;
+    if(e.name.endsWith('/')||!e.u)continue;
+    if(SKIP.test(e.name)){st.skipped++;continue}
+    if(/(^|\/)\.env[^/]*$|\.(jks|keystore|p12|pfx)$/i.test(e.name))add(st.found,KEYFILE,path,path);
+    if(!depth){$('bar').style.width=done/total*100+'%';$('now').textContent='Ngecek '+path}
+    try{
+      if(e.flag&1||(e.method!=0&&e.method!=8)){st.bad++;continue}
+      const raw=await data(blob,e);
+      if(/\.apk$/i.test(e.name)&&depth<1&&e.method==0){await scanZip(raw,st,path+' › ',depth+1);continue}
+      if(/\.apk$/i.test(e.name)&&depth<1){await scanZip(await new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob(),st,path+' › ',depth+1);continue}
+      const rd=(e.method?raw.stream().pipeThrough(new DecompressionStream('deflate-raw')):raw.stream()).getReader();
+      const dec=new TextDecoder('latin1');let t='',first=true;
+      for(;;){
+        const{done:end,value}=await rd.read();
+        if(value){t+=dec.decode(value);st.bytes+=value.length;if(st.bytes>4e9)throw Error('big')}
+        if(end){scanWindow(t,path,st.found,first,true);break}
+        if(t.length>=WIN){scanWindow(t,path,st.found,first,false);t=t.slice(-CARRY);first=false;await nap()}
+      }
+      st.files++;
+    }catch(x){if(x.message=='big')throw x;st.bad++}
+    if(st.files%40==0)await nap();
+  }
+}
+const size=n=>n>1e6?(n/1e6).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(n/1e3))+' KB';
+let report='';
+function show(st,name,sample){
+  const hits=[...st.found.values()].sort((a,b)=>a.rule.s-b.rule.s),c=[0,1,2].map(s=>hits.filter(h=>h.rule.s==s));
+  const title=c[0].length?c[0].length+' secret harus diganti sekarang':c[1].length?c[1].length+' hal perlu kamu cek':'Nggak ada secret yang ketemu';
+  const meta=sample?'Key di bawah ini palsu, cuma buat nunjukin bentuk laporannya.':`${name}, ${size(st.size)}. ${st.files} file dicek dalam ${st.sec.toFixed(1).replace('.',',')} detik.`;
+  const warn=[];
+  if(st.enc)warn.push('IPA ini terenkripsi dari App Store, jadi isi binary-nya nggak kebaca. Pakai IPA hasil build sendiri.');
+  if(!sample&&!st.apk&&!st.ipa)warn.push('File ini kebaca sebagai ZIP, tapi kelihatannya bukan app Android atau iOS.');
+  if(st.bad)warn.push(st.bad+' file di dalamnya nggak bisa dibuka, jadi belum dicek.');
+  $('out').innerHTML=`<div class="head"><div>${sample?'<span class="tag">Contoh laporan</span>':''}<h2>${title}</h2><p>${esc(meta)}</p></div>${sample?'':'<button id="copy">Salin laporan</button>'}</div>
+  ${warn.map(w=>`<p class="warn">${esc(w)}</p>`).join('')}
+  <div class="nums">${['Ganti sekarang','Perlu dicek','Normal di app'].map((l,i)=>`<div class="s${i}"><b>${c[i].length}</b>${l}</div>`).join('')}</div>
+  ${c.map((g,i)=>g.length?`<section class="grp s${i}"><h2>${GROUP[i][0]}</h2><p>${GROUP[i][1]}</p>${g.map(h=>{const at=[...h.at];return `<article><div><h3>${esc(h.rule.n)}</h3><code>${esc(mask(h.rule.id=='keyfile'?{plain:1}:h.rule,h.v))}</code><p class="w">Ketemu di ${esc(at.slice(0,3).join(', '))}${at.length>3?` dan ${at.length-3} file lain`:''}</p></div><div><p>${esc(h.rule.d)}</p><ol>${h.rule.f.map(f=>`<li>${esc(f)}</li>`).join('')}</ol></div></article>`}).join('')}</section>`:'').join('')}`;
+  report=`# ${title}\n${meta}\n${warn.map(w=>'\n> '+w+'\n').join('')}`+c.map((g,i)=>g.length?`\n## ${GROUP[i][0]}\n`+g.map(h=>`\n### ${h.rule.n}\n\`${mask(h.rule.id=='keyfile'?{plain:1}:h.rule,h.v)}\`\nLokasi: ${[...h.at].join(', ')}\n${h.rule.d}\n${h.rule.f.map((f,j)=>`${j+1}. ${f}`).join('\n')}\n`).join(''):'').join('');
+  if($('copy'))$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(report);$('copy').textContent='Tersalin'}catch(e){$('copy').textContent='Gagal nyalin'}setTimeout(()=>{if($('copy'))$('copy').textContent='Salin laporan'},1800)};
+}
+const blank=()=>({found:new Map,files:0,skipped:0,bad:0,bytes:0});
+let busy=false;
+async function run(file){
+  if(!file||busy)return;busy=true;
+  $('err').hidden=true;$('prog').hidden=false;$('bar').style.width='0';$('dropt').textContent='Lagi ngecek '+file.name;$('out').innerHTML='';
+  const st=blank(),t=performance.now();st.size=file.size;
+  try{
+    if(typeof DecompressionStream=='undefined')throw Error('old');
+    await scanZip(file,st,'',0);st.sec=(performance.now()-t)/1000;show(st,file.name);
+    $('out').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
+  }catch(x){
+    $('err').textContent={old:'Browser ini terlalu lama buat ngebuka file APK. Coba Chrome, Safari, atau Firefox versi baru.',zip64:'File ini terlalu besar buat prototipe ini.',big:'Isi file ini terlalu besar buat dicek di browser.'}[x.message]||'File ini nggak bisa dibuka sebagai APK. Pastiin filenya utuh dan bukan hasil unduhan yang keputus.';
+    $('err').hidden=false;
+  }
+  $('prog').hidden=true;$('dropt').textContent='Tarik APK lain ke sini';$('file').value='';busy=false;
+}
+$('file').onchange=e=>run(e.target.files[0]);
+let dragN=0;
+addEventListener('dragenter',e=>{e.preventDefault();dragN++;$('drop').classList.add('over')});
+addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;$('drop').classList.remove('over')}});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();dragN=0;$('drop').classList.remove('over');run(e.dataTransfer.files[0])});
+
+// contoh palsu, dirakit di sini supaya nggak ada string mirip key di source
+const st=blank(),j=o=>btoa(JSON.stringify(o)).replace(/=/g,'');
+scanText('sk_'+'live_'+'C0ntohPalsu51HxQ7bKm9Zt',"classes.dex",st.found,true,true);
+scanText([j({alg:'HS256'}),j({iss:'supabase',ref:'contohcontohcontohab',role:'service_role'}),'c0nt0hTandaTanganPalsu_9fQz'].join('.'),"assets/index.android.bundle",st.found,true,true);
+scanText('AI'+'za'+'SyC0ntohPalsuBuatLaporan_Qw7Rt2Yp9L',"resources.arsc",st.found,true,true);
+show(st,'',true);
+}</script>
+
+</body></html>
