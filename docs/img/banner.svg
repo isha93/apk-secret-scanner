@@ -6,13 +6,13 @@
   <rect width="1280" height="420" rx="24" fill="url(#bg)"/>
   <rect width="1280" height="420" rx="24" fill="url(#dots)" opacity=".6"/>
   <text x="72" y="96" fill="#ffc266" font-size="20" font-weight="700" letter-spacing="3">APK SECRET SCANNER</text>
-  <text x="72" y="168" fill="#fff" font-size="56" font-weight="800">Tarik app kamu ke sini,</text>
-  <text x="72" y="236" fill="#fff" font-size="56" font-weight="800">lihat apa yang <tspan fill="#ff6b9f">bocor</tspan>.</text>
-  <text x="72" y="290" fill="#d5def5" font-size="22">API key dan secret di APK, dampaknya, dan cara benerinnya.</text>
+  <text x="72" y="168" fill="#fff" font-size="56" font-weight="800">Temuin secret yang <tspan fill="#ff6b9f">bocor</tspan>,</text>
+  <text x="72" y="236" fill="#fff" font-size="56" font-weight="800">sebelum orang lain.</text>
+  <text x="72" y="290" fill="#d5def5" font-size="22">Di repo dan APK. Dampaknya, cara benerinnya, dan level kamu.</text>
   <g font-size="17" font-weight="700">
-    <rect x="72" y="326" width="196" height="40" rx="20" fill="#142c63" stroke="#7f95cc"/><text x="170" y="352" fill="#fff" text-anchor="middle">Jalan di browser</text>
-    <rect x="280" y="326" width="196" height="40" rx="20" fill="#142c63" stroke="#7f95cc"/><text x="378" y="352" fill="#fff" text-anchor="middle">Nggak di-upload</text>
-    <rect x="488" y="326" width="196" height="40" rx="20" fill="#142c63" stroke="#7f95cc"/><text x="586" y="352" fill="#fff" text-anchor="middle">Satu file HTML</text>
+    <rect x="72" y="326" width="196" height="40" rx="20" fill="#142c63" stroke="#7f95cc"/><text x="170" y="352" fill="#fff" text-anchor="middle">CLI Rust</text>
+    <rect x="280" y="326" width="196" height="40" rx="20" fill="#142c63" stroke="#7f95cc"/><text x="378" y="352" fill="#fff" text-anchor="middle">GitHub Action</text>
+    <rect x="488" y="326" width="196" height="40" rx="20" fill="#142c63" stroke="#7f95cc"/><text x="586" y="352" fill="#fff" text-anchor="middle">Agent Skill</text>
   </g>
   <!-- APK card being scanned -->
   <g transform="translate(860 70)">

@@ -1,0 +1,131 @@
+name: APK Secret Scanner
+description: Cari API key dan secret yang bocor di repo dan APK, tulis laporannya di PR, dan gagalin build kalau ada yang bahaya.
+author: isha93
+branding:
+  icon: shield
+  color: red
+
+inputs:
+  path:
+    description: Folder atau file yang dicek, dipisah spasi. Bisa folder repo, APK, AAB, XAPK, atau IPA.
+    default: "."
+  fail-on:
+    description: "Kapan job gagal: critical, review, any, atau none."
+    default: critical
+  comment:
+    description: Tulis laporan sebagai komentar di PR (diperbarui tiap push, bukan nambah komentar baru).
+    default: "true"
+  sarif:
+    description: Kalau diisi, laporan SARIF ditulis ke path ini buat diupload ke GitHub code scanning.
+    default: ""
+  ignore-file:
+    description: File fingerprint temuan yang udah dicek. Kosong = .secret-scanner-ignore kalau ada.
+    default: ""
+  version:
+    description: Tag release yang dipakai (misal v0.1.0). Kosong = ikut ref action ini, atau build dari source kalau belum ada release-nya.
+    default: ""
+  token:
+    description: Token buat download release dan nulis komentar PR.
+    default: ${{ github.token }}
+
+outputs:
+  level:
+    description: Level keamanan, 0 (Bocor) sampai 3 (Terkunci).
+    value: ${{ steps.scan.outputs.level }}
+  critical:
+    description: Jumlah temuan Ganti sekarang.
+    value: ${{ steps.scan.outputs.critical }}
+  review:
+    description: Jumlah temuan Perlu dicek.
+    value: ${{ steps.scan.outputs.review }}
+  normal:
+    description: Jumlah temuan Normal di app.
+    value: ${{ steps.scan.outputs.normal }}
+  report:
+    description: Path laporan Markdown.
+    value: ${{ steps.scan.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install apk-secret-scanner
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        VERSION: ${{ inputs.version }}
+        ACTION_REF: ${{ github.action_ref }}
+      run: |
+        set -euo pipefail
+        bin_dir="$RUNNER_TEMP/apk-secret-scanner/bin"
+        mkdir -p "$bin_dir"
+        case "$RUNNER_OS-$RUNNER_ARCH" in
+          Linux-X64) target=x86_64-unknown-linux-gnu ;;
+          Linux-ARM64) target=aarch64-unknown-linux-gnu ;;
+          macOS-ARM64) target=aarch64-apple-darwin ;;
+          macOS-X64) target=x86_64-apple-darwin ;;
+          Windows-X64) target=x86_64-pc-windows-msvc ;;
+          *) target="" ;;
+        esac
+        tag="${VERSION:-$ACTION_REF}"
+        asset="apk-secret-scanner-$target.tar.gz"
+        if [[ -n "$target" && "$tag" == v* ]] && gh release download "$tag" -R isha93/apk-secret-scanner -p "$asset" -D "$bin_dir" 2>/dev/null; then
+          tar -xzf "$bin_dir/$asset" -C "$bin_dir"
+          echo "Pakai release $tag ($target)"
+        else
+          echo "Release belum ada buat ref ini, build dari source"
+          cargo build --release --locked --manifest-path "$GITHUB_ACTION_PATH/Cargo.toml" --target-dir "$RUNNER_TEMP/apk-secret-scanner/target"
+          for f in apk-secret-scanner apk-secret-scanner.exe; do
+            src="$RUNNER_TEMP/apk-secret-scanner/target/release/$f"
+            if [[ -f "$src" ]]; then cp "$src" "$bin_dir/"; fi
+          done
+        fi
+        echo "$bin_dir" >> "$GITHUB_PATH"
+
+    - name: Scan
+      id: scan
+      shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        SARIF: ${{ inputs.sarif }}
+        IGNORE_FILE: ${{ inputs.ignore-file }}
+      run: |
+        set -uo pipefail
+        out="$RUNNER_TEMP/apk-secret-scanner"
+        read -ra paths <<< "$INPUT_PATH"
+        args=("${paths[@]}")
+        if [[ -n "$IGNORE_FILE" ]]; then args+=(--ignore-file "$IGNORE_FILE"); fi
+        apk-secret-scanner "${args[@]}" --fail-on none -f json -o "$out/report.json" || exit 2
+        apk-secret-scanner "${args[@]}" --fail-on none -f markdown -o "$out/report.md" || exit 2
+        if [[ -n "$SARIF" ]]; then apk-secret-scanner "${args[@]}" --fail-on none -f sarif -o "$SARIF" || exit 2; fi
+        apk-secret-scanner "${args[@]}" --fail-on "$FAIL_ON" --no-color
+        code=$?
+        {
+          echo "code=$code"
+          echo "report=$out/report.md"
+          jq -r '"level=\(.level.value)", "critical=\(.counts.critical)", "review=\(.counts.review)", "normal=\(.counts.normal)", "total=\(.counts.critical + .counts.review + .counts.normal)"' "$out/report.json"
+        } >> "$GITHUB_OUTPUT"
+        cat "$out/report.md" >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Comment on pull request
+      if: inputs.comment == 'true' && (github.event_name == 'pull_request' || github.event_name == 'pull_request_target')
+      continue-on-error: true
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        PR: ${{ github.event.pull_request.number }}
+        TOTAL: ${{ steps.scan.outputs.total }}
+        REPORT: ${{ steps.scan.outputs.report }}
+      run: |
+        set -euo pipefail
+        id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+          -q '.[] | select(.body | startswith("<!-- apk-secret-scanner -->")) | .id' | head -n1)
+        if [[ -n "$id" ]]; then
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@"$REPORT" > /dev/null
+        elif [[ "$TOTAL" != "0" ]]; then
+          gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@"$REPORT" > /dev/null
+        fi
+
+    - name: Result
+      shell: bash
+      run: exit ${{ steps.scan.outputs.code }}

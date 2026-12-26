@@ -1,0 +1,30 @@
+[package]
+name = "apk-secret-scanner"
+version = "0.1.0"
+edition = "2024"
+description = "Find leaked API keys and secrets in repos, APKs and IPAs, with fix steps"
+license = "Apache-2.0"
+repository = "https://github.com/isha93/apk-secret-scanner"
+readme = "README.md"
+keywords = ["security", "secrets", "android", "apk", "scanner"]
+categories = ["command-line-utilities", "development-tools"]
+include = ["src/**", "rules/**", "Cargo.toml", "README.md", "LICENSE"]
+
+[dependencies]
+base64 = "0.22"
+clap = { version = "4", features = ["derive"] }
+ignore = "0.4"
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[dev-dependencies]
+tempfile = "3"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[profile.release]
+lto = true
+strip = true
+codegen-units = 1
