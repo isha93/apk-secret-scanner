@@ -98,8 +98,8 @@ runs:
         apk-secret-scanner "${args[@]}" --fail-on none -f json -o "$out/report.json" || exit 2
         apk-secret-scanner "${args[@]}" --fail-on none -f markdown -o "$out/report.md" || exit 2
         if [[ -n "$SARIF" ]]; then apk-secret-scanner "${args[@]}" --fail-on none -f sarif -o "$SARIF" || exit 2; fi
-        apk-secret-scanner "${args[@]}" --fail-on "$FAIL_ON" --no-color
-        code=$?
+        code=0
+        apk-secret-scanner "${args[@]}" --fail-on "$FAIL_ON" --no-color || code=$?
         {
           echo "code=$code"
           echo "report=$out/report.md"
